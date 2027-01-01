@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somesh ki duniya  - Online Dukaan</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Verdana, sans-serif; background: #eef1f6; color: #17213a; }
+
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    background: #1d2b64; color: white; padding: 14px 20px;
+    position: sticky; top: 0;
+  }
+  header h1 { font-size: 25px; }
+  #search { flex: 1; min-width: 180px; padding: 10px; border: none; border-radius: 4px; }
+  select { padding: 10px; border-radius: 4px; }
+  button {
+    background: #ffc531; color: #17213a; border: none; border-radius: 4px;
+    padding: 10px 14px; font-weight: bold; cursor: pointer;
+  }
+  button:hover { background: #00ffaa; }
+  .banner { background: #ffc531; text-align: center; padding: 30px 16px; }
+  #products {
+    display: grid; gap: 16px; padding: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  .card { background: white; border-radius: 6px; padding: 16px; text-align: center; }
+  .card .pic { font-size: 70px; }
+  .card h3 { font-size: 15px; margin: 8px 0; }
+  .card p { margin-bottom: 10px; font-size: 18px; }
+  #cart { display: none; background: white; margin: 20px; padding: 20px; border-radius: 6px; }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 10px 0; border-bottom: 1px solid #ccd;
+  }
+  #cart h3 { margin: 14px 0; }
+  footer { text-align: center; padding: 20px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Somesh ki duniya </h1>
+  <input id="search" type="text" placeholder="Search products" oninput="showProducts()">
+  <select id="category" onchange="showProducts()">
+    <option>All</option>
+    <option>Electronics</option>
+    <option>Fashion</option>
+    <option>Books</option>
+  </select>
+  <button onclick="toggleCart()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<div class="banner">
+  <h2>Bumper sale </h2>
+  <p>Everything you need for college, in one place.</p>
+</div>
+
+<section id="cart">
+  <h2>added one </h2>
+  <div id="cartItems"></div>
+  <h3>Total: ₹<span id="total">0</span></h3>
+  <button onclick="placeOrder()">Place order</button>
+  <p id="message"></p>
+</section>
+
+<main id="products"></main>
+
+<footer>ShopKart - College project made with HTML, CSS</footer>
+
+<script>
+  const products = [
+    { name: "Headphones",      price: 999,  type: "Electronics", pic: "🎧" },
+    { name: "Smart Watch",     price: 1999, type: "Electronics", pic: "⌚" },
+    { name: "Laptop",          price: 42999,type: "Electronics", pic: "💻" },
+    { name: "T-Shirt",         price: 399,  type: "Fashion",     pic: "👕" },
+    { name: "Shoes",           price: 1299, type: "Fashion",     pic: "👟" },
+    { name: "Backpack",        price: 799,  type: "Fashion",     pic: "🎒" },
+    { name: "C++ Book",        price: 450,  type: "Books",       pic: "📘" },
+    { name: "Electronics Book",price: 550,  type: "Books",       pic: "📗" }
+  ];
+
+  let cart = {};  
+  function showProducts() {
+    const text = document.getElementById("search").value.toLowerCase();
+    const type = document.getElementById("category").value;
+    let html = "";
+
+    products.forEach(function (p, i) {
+      if (p.name.toLowerCase().includes(text) && (type === "All" || p.type === type)) {
+        html += `<div class="card">
+          <div class="pic">${p.pic}</div>
+          <h3>${p.name}</h3>
+          <p>₹${p.price}</p>
+          <button onclick="changeQty(${i}, 1)">Add to cart</button>
+        </div>`;
+      }
+    });
+
+    document.getElementById("products").innerHTML = html || "<p>No products found.</p>";
+  
+  function changeQty(i, amount) {
+    cart[i] = (cart[i] || 0) + amount;
+    if (cart[i] <= 0) delete cart[i];
+    document.getElementById("message").textContent = "";
+    showCart();
+  )
+  }
+
+  function showCart() {
+    let html = "", total = 0, count = 0;
+
+    for (let i in cart) {
+      const p = products[i];
+      total += p.price * cart[i];
+      count += cart[i];
+      html += `<div class="row">
+        <span>${p.pic} ${p.name} - ₹${p.price}</span>
+        <span>
+          <button onclick="changeQty(${i}, -1)">−</button>
+          ${cart[i]}
+          <button onclick="changeQty(${i}, 1)">+</button>
+        </span>
+      </div>`;
+    }
+
+    document.getElementById("cartItems").innerHTML = html || "<p>Your cart is empty. Add a product.</p>";
+    document.getElementById("total").textContent = total;
+    document.getElementById("count").textContent = count;
+  }
+
+  function toggleCart() {
+    const box = document.getElementById("cart");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+    window.scrollTo(0, 0);
+  }
+
+  function placeOrder() {
+    const empty = Object.keys(cart).length === 0;
+    if (!empty) { cart = {}; showCart(); }
+    document.getElementById("message").textContent =
+      empty ? "Add a product first." : "Order placed (demo). Thank you!";
+  }
+
+  showProducts();
+  showCart();
+</script>
+</body>
+</html>
